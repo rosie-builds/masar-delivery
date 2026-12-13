@@ -1,0 +1,89 @@
+name: build-apk
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: driver-app/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Build the driver web bundle
+        working-directory: driver-app
+        run: |
+          npm ci
+          npm run build
+
+      - name: Add the Android platform
+        working-directory: driver-app
+        run: npx cap add android
+
+      - name: Allow plain http to the dispatcher on the LAN
+        working-directory: driver-app
+        run: |
+          python3 - <<'PY'
+          import re, pathlib
+          p = pathlib.Path('android/app/src/main/AndroidManifest.xml')
+          s = p.read_text()
+          if 'usesCleartextTraffic' not in s:
+              s = s.replace('<application', '<application android:usesCleartextTraffic="true"', 1)
+          p.write_text(s)
+          print(s[:400])
+          PY
+
+      - name: Sign the release build with the debug key
+        working-directory: driver-app
+        run: |
+          python3 - <<'PY'
+          import re, pathlib
+          p = pathlib.Path('android/app/build.gradle')
+          s = p.read_text()
+          m = re.search(r'buildTypes\s*\{', s)
+          assert m, 'buildTypes block not found'
+          s = s[:m.end()] + "\n        release {\n            signingConfig signingConfigs.debug\n        }\n" + s[m.end():]
+          p.write_text(s)
+          print(s[s.index('buildTypes'):s.index('buildTypes') + 400])
+          PY
+
+      - name: Gradle assembleRelease
+        working-directory: driver-app/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
+
+      - name: Rename the APK
+        working-directory: driver-app
+        run: |
+          mkdir -p ../out
+          cp android/app/build/outputs/apk/release/app-release.apk ../out/Masar-Driver-1.0.0.apk
+          ls -l ../out
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: masar-driver-apk
+          path: out/*.apk
+          if-no-files-found: error
+
+      - name: Attach to release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: out/*.apk
+          draft: false

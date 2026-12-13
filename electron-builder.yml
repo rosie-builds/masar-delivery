@@ -1,0 +1,30 @@
+appId: com.masar.delivery
+productName: Masar Delivery
+copyright: Masar
+directories:
+  output: release
+  buildResources: build
+files:
+  - electron/**/*
+  - dist/**/*
+  - driver-app/dist/**/*
+  - package.json
+extraMetadata:
+  main: electron/main.js
+asar: true
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+    - target: portable
+      arch: [x64]
+  icon: build/icon.ico
+nsis:
+  artifactName: Masar-Delivery-${version}-Setup-x64.exe
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  shortcutName: Masar Delivery
+portable:
+  artifactName: Masar-Delivery-${version}-Portable-x64.exe

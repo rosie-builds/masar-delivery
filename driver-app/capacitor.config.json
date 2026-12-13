@@ -1,0 +1,13 @@
+{
+  "appId": "com.masar.driver",
+  "appName": "Masar Driver",
+  "webDir": "dist",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": true
+  },
+  "server": {
+    "androidScheme": "http",
+    "cleartext": true
+  }
+}

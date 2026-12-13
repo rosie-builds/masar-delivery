@@ -1,0 +1,7 @@
+node_modules/
+dist/
+release/
+driver-app/dist/
+driver-app/android/
+*.log
+.DS_Store

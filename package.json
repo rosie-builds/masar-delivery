@@ -1,0 +1,27 @@
+{
+  "name": "masar-delivery",
+  "productName": "Masar Delivery",
+  "version": "1.0.0",
+  "description": "Masar — delivery company operations: orders, dispatch board, drivers, COD settlement, reports. Arabic/English, offline SQLite.",
+  "main": "electron/main.js",
+  "author": "Masar",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "start": "npm run build && electron .",
+    "dist:win": "npm run build && electron-builder --win nsis portable --x64 --publish never"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@fontsource/el-messiri": "^5.1.0",
+    "@fontsource/inter": "^5.1.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "electron": "^38.0.0",
+    "electron-builder": "^25.1.8",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "vite": "^5.4.11"
+  }
+}
